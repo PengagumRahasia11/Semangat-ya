@@ -1,0 +1,493 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #frame-wrap {
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 1rem 0;
+  }
+  #phone {
+    width: 360px; min-height: 620px;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 28px;
+    overflow: hidden; position: relative;
+  }
+  #app { padding: 1.25rem 1rem 1.5rem; font-family: var(--font-sans); }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  h2 { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  .top-bar {
+    background: var(--color-background-secondary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 12px 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .top-bar-icon { font-size: 18px; }
+  .top-bar-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .back-btn {
+    font-size: 13px; color: var(--color-text-secondary); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 3px; margin-bottom: 12px;
+  }
+  .back-btn:hover { color: var(--color-text-primary); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; border-radius: var(--border-radius-md);
+    padding: 9px 14px; font-size: 13px; font-weight: 500;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    margin: 3px; transition: background 0.15s, transform 0.1s; user-select: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .menu-card {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 10px; cursor: pointer; text-align: center;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .menu-card:active { transform: scale(0.96); }
+  .menu-icon { font-size: 26px; margin-bottom: 5px; }
+  .menu-label { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  .menu-sub { font-size: 10px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .quote-box {
+    background: var(--color-background-secondary);
+    border-left: 3px solid #2563eb; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    padding: 10px 12px; margin-bottom: 10px;
+    font-size: 14px; font-weight: 500; color: var(--color-text-primary); line-height: 1.55;
+  }
+  .quote-author { font-size: 11px; color: var(--color-text-secondary); margin-top: 5px; font-weight: 400; }
+
+  .hint-text { font-size: 12px; color: var(--color-text-secondary); text-align: center; font-style: italic; margin-bottom: 6px; }
+  .word-display { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .letter-box {
+    width: 28px; height: 34px; border-bottom: 2px solid var(--color-border-primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 500; color: var(--color-text-primary);
+  }
+  .keyboard { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px; }
+  .key-btn {
+    width: 30px; height: 30px; border-radius: var(--border-radius-md); font-size: 12px;
+    font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary);
+    color: var(--color-text-primary); transition: background 0.1s; user-select: none;
+  }
+  .key-btn.hit { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .key-btn.miss { background: var(--color-background-tertiary); color: var(--color-text-tertiary); border-color: transparent; }
+  .lives-display { font-size: 12px; color: var(--color-text-secondary); }
+
+  #balloon-area {
+    position: relative; height: 220px;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-lg); overflow: hidden;
+    border: 0.5px solid var(--color-border-tertiary); margin-bottom: 10px;
+  }
+  .balloon {
+    position: absolute; width: 42px; height: 50px;
+    border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; cursor: pointer; color: #fff;
+    transition: transform 0.1s; user-select: none;
+  }
+  .balloon:active { transform: scale(0.88); }
+  .pop-anim { animation: pop 0.22s forwards; }
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.35)} 100%{transform:scale(0);opacity:0} }
+
+  .breath-circle-wrap { display: flex; justify-content: center; margin: 1rem 0; }
+  #breath-circle {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: #2563eb; opacity: 0.75;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px; font-weight: 500; transition: transform 1s ease, opacity 0.5s;
+  }
+  .breath-progress { height: 4px; background: var(--color-background-secondary); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+  .breath-progress-bar { height: 4px; background: #2563eb; border-radius: 2px; transition: width 0.1s linear; }
+
+  .badge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .badge {
+    background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md); padding: 8px 4px; text-align: center;
+  }
+  .badge.earned { border-color: #f59e0b; background: #fffbeb; }
+  .badge-icon { font-size: 20px; margin-bottom: 3px; }
+  .badge-name { font-size: 10px; color: var(--color-text-secondary); font-weight: 500; }
+  .badge-name.earned-text { color: #92400e; }
+
+  #toast {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #f8fafc; font-size: 12px;
+    padding: 6px 14px; border-radius: var(--border-radius-md);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    white-space: nowrap; z-index: 99;
+  }
+  #toast.show { opacity: 1; }
+</style>
+
+<div id="frame-wrap">
+  <div id="phone">
+    <div id="toast"></div>
+    <div class="top-bar">
+      <span class="top-bar-icon">🏥</span>
+      <span class="top-bar-title">Semangat Pulih!</span>
+    </div>
+    <div id="app">
+
+      <!-- HOME -->
+      <div class="screen active" id="screen-home">
+        <div style="text-align:center;margin-bottom:12px;padding-top:4px;">
+          <div style="font-size:30px;margin-bottom:5px;">💪</div>
+          <h2>Kamu Pasti Bisa!</h2>
+          <p>Pilih aktivitas untuk hari ini</p>
+        </div>
+        <div class="menu-grid">
+          <div class="menu-card" onclick="go('motivasi')">
+            <div class="menu-icon">💬</div>
+            <div class="menu-label">Kata Semangat</div>
+            <div class="menu-sub">Kutipan inspiratif</div>
+          </div>
+          <div class="menu-card" onclick="go('tebak')">
+            <div class="menu-icon">🔤</div>
+            <div class="menu-label">Tebak Kata</div>
+            <div class="menu-sub">Kata-kata positif</div>
+          </div>
+          <div class="menu-card" onclick="go('balon')">
+            <div class="menu-icon">🎈</div>
+            <div class="menu-label">Klik Balon</div>
+            <div class="menu-sub">Ringan dan seru!</div>
+          </div>
+          <div class="menu-card" onclick="go('napas')">
+            <div class="menu-icon">🌬️</div>
+            <div class="menu-label">Latihan Napas</div>
+            <div class="menu-sub">Rileks sejenak</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;cursor:pointer;" onclick="go('reward')">
+          <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">🏅 Koleksi Lencana</div>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:1px;" id="badge-count-label">0 lencana diraih</div>
+            </div>
+            <div style="font-size:16px;color:var(--color-text-secondary);">›</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOTIVASI -->
+      <div class="screen" id="screen-motivasi">
+        <span class="back-btn" onclick="go('home')">‹ Kembali</span>
+        <h2>Kata Semangat</h2>
+        <div style="height:8px;"></div>
+        <div class="quote-box" id="quote-text"></div>
+        <p id="quote-msg" style="margin-bottom:10px;"></p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="btn" onclick="nextQuote()">Berikutnya ›</span>
+          <span class="btn primary" onclick="earnBadge('motivasi')">Tandai Dibaca ✓</span>
+        </div>
+      </div>
+
+      <!-- TEBAK KATA -->
+      <div class="screen" id="screen-tebak">
+        <span class="back-btn" onclick="go('home')">‹ Kembali</span>
+        <h2>Tebak Kata</h2>
+        <div class="hint-text" id="hint-text"></div>
+        <div class="word-display" id="word-display"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin:4px 0;">
+          <div class="lives-display" id="lives-display"></div>
+          <div id="tebak-status" style="font-size:12px;font-weight:500;"></div>
+        </div>
+        <div class="keyboard" id="keyboard"></div>
+        <div style="margin-top:8px;">
+          <span class="btn" id="tebak-next-btn" onclick="newWord()" style="display:none">Kata Baru ›</span>
+        </div>
+      </div>
+
+      <!-- BALON -->
+      <div class="screen" id="screen-balon">
+        <span class="back-btn" onclick="go('home');clearInterval(balonInterval)">‹ Kembali</span>
+        <h2>Klik Balon!</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div><span style="font-size:12px;color:var(--color-text-secondary);">Skor: </span><span style="font-size:20px;font-weight:500;color:var(--color-text-primary);" id="balon-score">0</span></div>
+          <div style="font-size:12px;color:var(--color-text-secondary);" id="balon-timer">Waktu: 30s</div>
+        </div>
+        <div id="balloon-area"></div>
+        <div id="balon-result" style="display:none;text-align:center;padding:8px 0;">
+          <div style="font-size:32px;margin-bottom:6px;">🎉</div>
+          <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;" id="balon-result-msg"></div>
+          <div style="font-size:13px;color:var(--color-text-secondary);">Skormu: <strong id="balon-final-score"></strong></div>
+          <div style="margin-top:10px;"><span class="btn primary" onclick="startBalon()">Main Lagi</span></div>
+        </div>
+        <div id="balon-start" style="text-align:center;padding:8px 0;">
+          <p style="margin-bottom:10px;">Klik balon sebanyak mungkin dalam 30 detik!</p>
+          <span class="btn primary" onclick="startBalon()">Mulai!</span>
+        </div>
+      </div>
+
+      <!-- NAPAS -->
+      <div class="screen" id="screen-napas">
+        <span class="back-btn" onclick="go('home');stopBreath()">‹ Kembali</span>
+        <h2>Latihan Napas 4-7-8</h2>
+        <p style="margin-bottom:8px;">Ikuti panduan ini untuk menenangkan pikiran dan tubuhmu.</p>
+        <div class="breath-circle-wrap">
+          <div id="breath-circle">Siap</div>
+        </div>
+        <div style="text-align:center;font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px;" id="breath-phase">Siap Mulai</div>
+        <div style="text-align:center;font-size:12px;color:var(--color-text-secondary);" id="breath-sub">Tekan mulai untuk memulai</div>
+        <div class="breath-progress"><div class="breath-progress-bar" id="breath-bar" style="width:0%"></div></div>
+        <div style="margin-top:10px;text-align:center;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+          <span class="btn primary" id="breath-btn" onclick="startBreath()">Mulai</span>
+          <span class="btn" onclick="earnBadge('napas')">Selesai ✓</span>
+        </div>
+      </div>
+
+      <!-- REWARD -->
+      <div class="screen" id="screen-reward">
+        <span class="back-btn" onclick="go('home')">‹ Kembali</span>
+        <h2>Lencana Kamu</h2>
+        <p style="margin-bottom:10px;">Kumpulkan lencana dengan bermain!</p>
+        <div class="badge-grid" id="badge-grid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const quotes = [
+  { text: "Setiap hari adalah langkah kecil menuju kesembuhan. Kamu sudah sangat kuat!", author: "— Untuk kamu yang berjuang" },
+  { text: "Tubuhmu sedang bekerja keras untuk pulih. Percayalah pada prosesnya.", author: "— Pesan hangat" },
+  { text: "Kamu tidak sendiri. Banyak yang mendoakanmu dan menunggu kamu kembali.", author: "— Dari orang-orang yang peduli" },
+  { text: "Sakit itu sementara, tapi semangat dan tekadmu jauh lebih kuat!", author: "— Kata-kata penyemangat" },
+  { text: "Istirahat juga bagian dari perjuangan. Jaga dirimu baik-baik.", author: "— Pesan dari hati" },
+  { text: "Setelah hujan pasti ada pelangi. Begitu juga perjalananmu menuju sehat.", author: "— Semangat selalu" },
+  { text: "Senyumanmu adalah obat terbaik. Jangan lupa tersenyum hari ini!", author: "— Untukmu yang luar biasa" },
+];
+const messages = [
+  "Kamu sudah melangkah sejauh ini. Terus semangat!",
+  "Setiap napas adalah anugerah. Nikmati momen ini.",
+  "Tim medis dan orang-orang tersayangmu ada di sisimu.",
+  "Percayalah, badai pasti berlalu dan kamu akan pulih.",
+  "Kamu lebih kuat dari yang kamu bayangkan!",
+  "Tidur yang cukup, makan yang baik — langkah kecil menuju sehat.",
+  "Jangan pernah menyerah. Kamu bisa melewati ini!",
+];
+const wordList = [
+  { word: "HARAPAN", hint: "Perasaan ingin sesuatu yang baik terjadi" },
+  { word: "SEMANGAT", hint: "Energi positif untuk terus maju" },
+  { word: "BAHAGIA", hint: "Perasaan senang dan puas" },
+  { word: "KUAT", hint: "Memiliki tenaga dan ketahanan" },
+  { word: "SABAR", hint: "Bisa menunggu dengan tenang" },
+  { word: "CINTA", hint: "Perasaan kasih sayang yang dalam" },
+  { word: "PULIH", hint: "Kembali ke kondisi sebelumnya" },
+  { word: "SUKSES", hint: "Berhasil mencapai tujuan" },
+];
+const allBadges = [
+  { id: 'motivasi', icon: '💬', name: 'Pembaca Setia' },
+  { id: 'tebak1', icon: '🔤', name: 'Penebak Handal' },
+  { id: 'balon1', icon: '🎈', name: 'Pemburu Balon' },
+  { id: 'napas', icon: '🌬️', name: 'Jiwa Tenang' },
+  { id: 'tebak3', icon: '🧠', name: 'Maestro Kata' },
+  { id: 'balon50', icon: '🏆', name: 'Legenda Balon' },
+];
+
+let earnedBadges = [];
+try { earnedBadges = JSON.parse(localStorage.getItem('hosp_badges')) || []; } catch(e){}
+let quoteIdx = 0, tebakState = {}, balonScore = 0, balonTimer = 0, balonInterval = null, balonRunning = false;
+let breathTimer = null, breathRunning = false, tebakWins = 0;
+
+function saveBadges() { try { localStorage.setItem('hosp_badges', JSON.stringify(earnedBadges)); } catch(e){} }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function earnBadge(id, silent) {
+  if (!earnedBadges.includes(id)) {
+    earnedBadges.push(id); saveBadges();
+    const b = allBadges.find(x => x.id === id);
+    if (b && !silent) showToast('Lencana: ' + b.icon + ' ' + b.name + '!');
+  } else if (!silent) showToast('Sudah diraih sebelumnya!');
+  updateBadgeCount();
+}
+
+function updateBadgeCount() {
+  document.getElementById('badge-count-label').textContent = earnedBadges.length + ' lencana diraih';
+}
+
+function go(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  if (screen === 'motivasi') loadQuote();
+  if (screen === 'tebak') newWord();
+  if (screen === 'reward') renderBadges();
+  if (screen === 'balon') {
+    balonRunning = false; clearInterval(balonInterval);
+    document.getElementById('balon-result').style.display = 'none';
+    document.getElementById('balon-start').style.display = 'block';
+    document.getElementById('balloon-area').innerHTML = '';
+    document.getElementById('balon-score').textContent = '0';
+    document.getElementById('balon-timer').textContent = 'Waktu: 30s';
+  }
+  updateBadgeCount();
+}
+
+function loadQuote() {
+  const q = quotes[quoteIdx % quotes.length];
+  document.getElementById('quote-text').innerHTML = '"' + q.text + '"<div class="quote-author">' + q.author + '</div>';
+  document.getElementById('quote-msg').textContent = messages[quoteIdx % messages.length];
+}
+function nextQuote() { quoteIdx++; loadQuote(); }
+
+function newWord() {
+  const item = wordList[Math.floor(Math.random() * wordList.length)];
+  tebakState = { word: item.word, hint: item.hint, guessed: [], wrong: 0, maxWrong: 6, done: false };
+  document.getElementById('hint-text').textContent = 'Petunjuk: ' + item.hint;
+  document.getElementById('tebak-next-btn').style.display = 'none';
+  document.getElementById('tebak-status').textContent = '';
+  renderWord(); renderKeys();
+}
+function renderWord() {
+  document.getElementById('word-display').innerHTML = tebakState.word.split('').map(c =>
+    '<div class="letter-box">' + (tebakState.guessed.includes(c) ? c : '') + '</div>'
+  ).join('');
+  document.getElementById('lives-display').textContent = '❤️'.repeat(Math.max(0, tebakState.maxWrong - tebakState.wrong)) + '🖤'.repeat(tebakState.wrong);
+}
+function renderKeys() {
+  document.getElementById('keyboard').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => {
+    let cls = 'key-btn';
+    if (tebakState.guessed.includes(c)) cls += tebakState.word.includes(c) ? ' hit' : ' miss';
+    return '<div class="' + cls + '" onclick="guessLetter(\'' + c + '\')">' + c + '</div>';
+  }).join('');
+}
+function guessLetter(c) {
+  if (tebakState.done || tebakState.guessed.includes(c)) return;
+  tebakState.guessed.push(c);
+  if (!tebakState.word.includes(c)) tebakState.wrong++;
+  renderWord(); renderKeys();
+  const won = tebakState.word.split('').every(l => tebakState.guessed.includes(l));
+  const lost = tebakState.wrong >= tebakState.maxWrong;
+  if (won) {
+    tebakState.done = true; tebakWins++;
+    document.getElementById('tebak-status').textContent = '🎉 ' + tebakState.word;
+    document.getElementById('tebak-status').style.color = '#16a34a';
+    document.getElementById('tebak-next-btn').style.display = 'inline-flex';
+    earnBadge('tebak1', true); showToast('Benar! Hebat!');
+    if (tebakWins >= 3) earnBadge('tebak3');
+  } else if (lost) {
+    tebakState.done = true;
+    document.getElementById('tebak-status').textContent = '😔 ' + tebakState.word;
+    document.getElementById('tebak-status').style.color = '#dc2626';
+    document.getElementById('tebak-next-btn').style.display = 'inline-flex';
+  }
+}
+
+const balonColors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7','#ec4899'];
+function startBalon() {
+  if (balonRunning) return;
+  balonRunning = true; balonScore = 0; balonTimer = 30;
+  document.getElementById('balon-score').textContent = '0';
+  document.getElementById('balon-result').style.display = 'none';
+  document.getElementById('balon-start').style.display = 'none';
+  document.getElementById('balloon-area').innerHTML = '';
+  spawnBalloon(); spawnBalloon(); spawnBalloon();
+  balonInterval = setInterval(() => {
+    balonTimer--;
+    document.getElementById('balon-timer').textContent = 'Waktu: ' + balonTimer + 's';
+    if (balonTimer % 3 === 0 && balonTimer > 0) spawnBalloon();
+    if (balonTimer <= 0) endBalon();
+  }, 1000);
+}
+function spawnBalloon() {
+  const area = document.getElementById('balloon-area');
+  const b = document.createElement('div');
+  b.className = 'balloon';
+  b.style.background = balonColors[Math.floor(Math.random() * balonColors.length)];
+  b.style.left = Math.random() * (area.offsetWidth - 46) + 'px';
+  b.style.top = Math.random() * (area.offsetHeight - 54) + 'px';
+  b.textContent = '+1';
+  b.onclick = () => {
+    if (!balonRunning) return;
+    b.classList.add('pop-anim');
+    balonScore++; document.getElementById('balon-score').textContent = balonScore;
+    showToast('+1!');
+    setTimeout(() => { b.remove(); if (balonRunning) spawnBalloon(); }, 220);
+  };
+  area.appendChild(b);
+}
+function endBalon() {
+  clearInterval(balonInterval); balonRunning = false;
+  document.getElementById('balloon-area').innerHTML = '';
+  document.getElementById('balon-result').style.display = 'block';
+  document.getElementById('balon-final-score').textContent = balonScore;
+  const msgs = ['Kerja keras terbayar!','Luar biasa!','Kamu hebat!','Semangat terus!'];
+  document.getElementById('balon-result-msg').textContent = msgs[Math.floor(Math.random()*msgs.length)];
+  earnBadge('balon1', true);
+  if (balonScore >= 50) earnBadge('balon50');
+  else showToast('Selesai! Skor: ' + balonScore);
+}
+
+const breathPhases = [
+  { name: 'Tarik napas...', duration: 4, scale: 1.45, opacity: 1, label: 'Tarik napas dalam lewat hidung', color: '#2563eb' },
+  { name: 'Tahan...', duration: 7, scale: 1.45, opacity: 0.85, label: 'Tahan napas perlahan', color: '#7c3aed' },
+  { name: 'Hembuskan...', duration: 8, scale: 0.85, opacity: 0.6, label: 'Hembuskan lewat mulut perlahan', color: '#059669' },
+];
+let breathPhaseIdx = 0, breathCycle = 0;
+function startBreath() {
+  if (breathRunning) { stopBreath(); return; }
+  breathRunning = true; breathPhaseIdx = 0; breathCycle = 0;
+  document.getElementById('breath-btn').textContent = 'Berhenti';
+  runBreathPhase();
+}
+function stopBreath() {
+  breathRunning = false; clearTimeout(breathTimer);
+  document.getElementById('breath-btn').textContent = 'Mulai';
+  const c = document.getElementById('breath-circle');
+  c.textContent = 'Siap'; c.style.transform = 'scale(1)'; c.style.background = '#2563eb';
+  document.getElementById('breath-phase').textContent = 'Siap Mulai';
+  document.getElementById('breath-sub').textContent = 'Tekan mulai untuk memulai';
+  document.getElementById('breath-bar').style.width = '0%';
+}
+function runBreathPhase() {
+  if (!breathRunning) return;
+  const p = breathPhases[breathPhaseIdx];
+  const c = document.getElementById('breath-circle');
+  document.getElementById('breath-phase').textContent = p.name;
+  document.getElementById('breath-sub').textContent = p.label;
+  c.style.transform = 'scale(' + p.scale + ')';
+  c.style.opacity = p.opacity; c.style.background = p.color; c.textContent = p.duration + 's';
+  let elapsed = 0;
+  function tick() {
+    if (!breathRunning) return;
+    elapsed++;
+    document.getElementById('breath-bar').style.width = (elapsed / p.duration * 100) + '%';
+    c.textContent = (p.duration - elapsed) + 's';
+    if (elapsed >= p.duration) {
+      breathPhaseIdx = (breathPhaseIdx + 1) % breathPhases.length;
+      if (breathPhaseIdx === 0) { breathCycle++; if (breathCycle >= 3) { stopBreath(); earnBadge('napas'); showToast('3 siklus selesai! Luar biasa!'); return; } }
+      runBreathPhase();
+    } else { breathTimer = setTimeout(tick, 1000); }
+  }
+  breathTimer = setTimeout(tick, 1000);
+}
+
+function renderBadges() {
+  document.getElementById('badge-grid').innerHTML = allBadges.map(b => {
+    const e = earnedBadges.includes(b.id);
+    return '<div class="badge' + (e?' earned':'') + '"><div class="badge-icon">' + (e?b.icon:'🔒') + '</div><div class="badge-name' + (e?' earned-text':'') + '">' + b.name + '</div></div>';
+  }).join('');
+}
+
+updateBadgeCount();
+</script>
